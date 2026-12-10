@@ -55,7 +55,7 @@ import java.util.*;
 public final class PlayerDifficultyManager {
     
     /** The NBT key for Apocalypse event data. */
-    private static final String KEY_EVENT_DATA_LIST = "ApocalypseRBOOTDEventData";
+    private static final String KEY_EVENT_DATA_LIST = "ApocalypseEventData";
     
     /** Number of ticks per update. */
     public static final int TICKS_PER_UPDATE = 5;
