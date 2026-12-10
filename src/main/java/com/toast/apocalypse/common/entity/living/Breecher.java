@@ -2,14 +2,10 @@ package com.toast.apocalypse.common.entity.living;
 
 import com.toast.apocalypse.api.entity.ILunarSiegeMob;
 import com.toast.apocalypse.api.lib.ApocalypseObjects;
-import com.toast.apocalypse.common.entity.living.ai.BreecherMoveToExplosionPosGoal;
-import com.toast.apocalypse.common.entity.living.ai.BreecherSwellGoal;
+import com.toast.apocalypse.common.entity.living.ai.BreecherMoveToTargetGoal;
 import com.toast.apocalypse.common.entity.living.ai.LunarSiegeTargetPlayerGoal;
 import com.toast.apocalypse.common.entity.living.ai.MobHurtByTargetGoal;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -45,10 +41,6 @@ import java.util.UUID;
 @SuppressWarnings( "resource" )
 public class Breecher extends Creeper implements ILunarSiegeMob {
     
-    /** A flag for forcefully telling a breecher to explode. */
-    // TODO - Just use the vanilla ignite flag instead, this is obsolete
-    public static final EntityDataAccessor<Boolean> FORCE_SWELL = SynchedEntityData.defineId( Breecher.class, EntityDataSerializers.BOOLEAN );
-    
     /** The UUID of this breecher's siege target. */
     private UUID playerTargetUUID;
     
@@ -72,11 +64,11 @@ public class Breecher extends Creeper implements ILunarSiegeMob {
     /** Called when this mob's goal selectors are to be populated. */
     protected void registerGoals() {
         goalSelector.addGoal( 1, new FloatGoal( this ) );
-        goalSelector.addGoal( 2, new BreecherSwellGoal( this ) );
-        goalSelector.addGoal( 3, new BreecherMoveToExplosionPosGoal( this, 1.0D, 20, 6 ) );
+        goalSelector.addGoal( 2, new SwellGoal( this ) );
+        //goalSelector.addGoal( 3, new BreecherMoveToExplosionPosGoal( this, 1.0D, 20, 6 ) );
         goalSelector.addGoal( 3, new AvoidEntityGoal<>( this, Ocelot.class, 6.0F, 1.0D, 1.2D ) );
         goalSelector.addGoal( 3, new AvoidEntityGoal<>( this, Cat.class, 6.0F, 1.0D, 1.2D ) );
-        goalSelector.addGoal( 4, new MeleeAttackGoal( this, 1.0D, false ) );
+        goalSelector.addGoal( 4, new BreecherMoveToTargetGoal( this, 1.0D ) );
         goalSelector.addGoal( 5, new WaterAvoidingRandomStrollGoal( this, 0.8D ) );
         goalSelector.addGoal( 6, new LookAtPlayerGoal( this, Player.class, 8.0F ) );
         goalSelector.addGoal( 6, new RandomLookAroundGoal( this ) );
@@ -84,19 +76,16 @@ public class Breecher extends Creeper implements ILunarSiegeMob {
         targetSelector.addGoal( 1, new LunarSiegeTargetPlayerGoal<>( this, false ) );
     }
     
-    /** Called when this entity's synchronized data items are to be defined. */
+    /** Called on both server and client each tick to update this entity's logic and movement. */
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define( FORCE_SWELL, false );
+    public void aiStep() {
+        super.aiStep();
     }
     
-    /**
-     * Completely ignore line of sight; the target
-     * is always "visible"
-     */
+    /** @return True if this entity currently has direct line of sight to the given entity. */
     @Override
     public boolean hasLineOfSight( Entity entity ) {
+        // Can always see target
         return true;
     }
     
@@ -113,7 +102,10 @@ public class Breecher extends Creeper implements ILunarSiegeMob {
         return level().clip( new ClipContext( vector3d, vector3d1, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this ) ).getType() == HitResult.Type.MISS;
     }
     
-    /** @return The sound event this entity plays when it is hurt. This can be null. */
+    /**
+     * @param damageSource The damage source that caused this entity to take damage
+     * @return The sound event this entity plays when it is hurt. This can be null.
+     */
     @Override
     protected SoundEvent getHurtSound( DamageSource damageSource ) {
         return ApocalypseObjects.SoundEvents.BREECHER_HURT.get();
@@ -123,37 +115,6 @@ public class Breecher extends Creeper implements ILunarSiegeMob {
     @Override
     protected SoundEvent getDeathSound() {
         return ApocalypseObjects.SoundEvents.BREECHER_DEATH.get();
-    }
-    
-    @Deprecated( forRemoval = true ) // Obsolete, will use vanilla IGNITE flag in the future
-    public void forceSwell() {
-        entityData.set( FORCE_SWELL, true );
-    }
-    
-    @Deprecated( forRemoval = true ) // Obsolete, will use vanilla IGNITE flag in the future
-    public boolean shouldForceSwell() {
-        return entityData.get( FORCE_SWELL );
-    }
-    
-    /**
-     * @return The UUID of this lunar siege mob's siege player target.
-     * Lunar siege mobs spawned from commands or spawn eggs will normally not have a target UUID,
-     * in which case this is expected to return null.
-     */
-    @Nullable
-    @Override // ILunarSiegeMob
-    public UUID getPlayerTargetUUID() {
-        return playerTargetUUID;
-    }
-    
-    /**
-     * Sets this lunar siege mob's siege player target UUID.
-     *
-     * @param uuid The UUID of the player to target.
-     */
-    @Override // ILunarSiegeMob
-    public void setPlayerTargetUUID( @Nullable UUID uuid ) {
-        playerTargetUUID = uuid;
     }
     
     /**
@@ -177,5 +138,26 @@ public class Breecher extends Creeper implements ILunarSiegeMob {
         if( compoundTag.hasUUID( TAG_PLAYER_UUID ) ) {
             setPlayerTargetUUID( compoundTag.getUUID( TAG_PLAYER_UUID ) );
         }
+    }
+    
+    /**
+     * @return The UUID of this lunar siege mob's siege player target.
+     * Lunar siege mobs spawned from commands or spawn eggs will normally not have a target UUID,
+     * in which case this is expected to return null.
+     */
+    @Nullable
+    @Override // ILunarSiegeMob
+    public UUID getPlayerTargetUUID() {
+        return playerTargetUUID;
+    }
+    
+    /**
+     * Sets this lunar siege mob's siege player target UUID.
+     *
+     * @param uuid The UUID of the player to target.
+     */
+    @Override // ILunarSiegeMob
+    public void setPlayerTargetUUID( @Nullable UUID uuid ) {
+        playerTargetUUID = uuid;
     }
 }

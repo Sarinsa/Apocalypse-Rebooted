@@ -13,14 +13,13 @@ import net.minecraft.world.level.LevelReader;
  * the current siege target cannot be reached. This goal does not run if the breecher does not currently
  * have a lunar siege target.
  */
-// TODO - The goal logic is pretty weird right now. The trigger should probably instead be
-//        to check if the breecher's path navigation is still running but unable to move the breecher.
+// TODO - Reconsider if we want to keep this AI, unused for now
 public class BreecherMoveToExplosionPosGoal extends MoveToBlockGoal {
     
     /** The owner of this goal. */
     private final Breecher breecher;
-    /** How many times the goal owner's path finding system has recalculated a path since this goal started running. */
-    private int timesPathRecalc;
+    /** The amount of times the breecher's navigation has gotten stuck since this goal started running. */
+    private int stuckCount;
     
     
     /**
@@ -57,15 +56,17 @@ public class BreecherMoveToExplosionPosGoal extends MoveToBlockGoal {
     @Override
     public void start() {
         super.start();
-        timesPathRecalc = 0;
+        stuckCount = 0;
     }
     
     /** Called to update this goal's logic. */
     @Override
     public void tick() {
         super.tick();
-        if( shouldRecalculatePath() ) ++timesPathRecalc;
-        if( isReachedTarget() || timesPathRecalc > 8 ) breecher.forceSwell();
+        if( breecher.getNavigation().isStuck() ) {
+            ++stuckCount;
+        }
+        if( isReachedTarget() || stuckCount > 6 ) breecher.ignite();
     }
     
     /**

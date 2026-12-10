@@ -90,6 +90,7 @@ public class DifficultyOverlayRenderHandler {
         RenderSystem.setShaderColor( 1.0F, 1.0F, 1.0F, 1.0F );
     }
     
+    
     /** @return True if the difficulty renderer is currently active and rendering difficulty text on the screen. */
     public static boolean isRendering() {
         return IS_RENDERING;
