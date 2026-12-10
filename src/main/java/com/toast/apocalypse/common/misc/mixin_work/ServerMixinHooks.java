@@ -18,9 +18,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import javax.annotation.Nullable;
-import java.lang.reflect.Field;
-
 public class ServerMixinHooks {
     
     public static void onServerWorldSetDayTime( ServerLevel serverLevel, CallbackInfo ci ) {
@@ -51,7 +48,6 @@ public class ServerMixinHooks {
         if( ApocalypseConfig.MISC.OTHER.rainFizzlesTorches.get() && serverLevel.isRainingAt( topPos ) ) {
             maybeFizzleTorch( serverLevel, topPos );
         }
-        
         // Proceed to check if we should do acid rain stuff
         if( !ApocalypseConfig.ACID_RAIN.WORLD_DEGRADATION.enableBlockDegradation.get() ||
                 ApocalypseConfig.ACID_RAIN.WORLD_DEGRADATION.blockTransformations.isEmpty() ||
@@ -64,7 +60,6 @@ public class ServerMixinHooks {
         if( !serverLevel.isAreaLoaded( topPos, 1 ) ) return;
         
         BlockPos topSolidPos = serverLevel.getHeightmapPos( Heightmap.Types.MOTION_BLOCKING, basePos ).below();
-        
         // Corrode top block
         corrodeBlock( serverLevel, topPos );
         
@@ -90,37 +85,13 @@ public class ServerMixinHooks {
         if( transform instanceof BlockStateKey<?> key ) {
             // Start with the current state's props, then overwrite it with all props specifically set in the transform
             BlockStatePropertyMap props = new BlockStatePropertyMap.Builder().putAll( currentState ).buildMutable();
-            props.map().putAll( getProps( key ).map() );
-            IRandomKey<Block> regObjKey = getRegObjKey( key );
+            props.map().putAll( key.getProps().map() );
+            IRandomKey<Block> regObjKey = key.getRegObjKey();
             if( regObjKey != null ) {
                 Block resultBlock = regObjKey.nextValue( level.random );
                 if( resultBlock != null ) level.setBlockAndUpdate( pos, props.stateFor( resultBlock ) );
             }
         }
-    }
-    
-    // TODO replace this with a less sketchy method when Crust is updated
-    @Nullable
-    private static IRandomKey<Block> getRegObjKey( BlockStateKey<?> key ) {
-        try {
-            Field regObjKeyField = BlockStateKey.class.getDeclaredField( "regObjKey" );
-            regObjKeyField.setAccessible( true );
-            //noinspection unchecked
-            return (IRandomKey<Block>) regObjKeyField.get( key );
-        }
-        catch( ReflectiveOperationException ignored ) { }
-        return null;
-    }
-    
-    // TODO replace this with a less sketchy method when Crust is updated
-    private static BlockStatePropertyMap getProps( BlockStateKey<?> key ) {
-        try {
-            Field statePropsField = BlockStateKey.class.getDeclaredField( "stateProps" );
-            statePropsField.setAccessible( true );
-            return (BlockStatePropertyMap) statePropsField.get( key );
-        }
-        catch( ReflectiveOperationException ignored ) { }
-        return BlockStatePropertyMap.EMPTY;
     }
     
     private static void maybeFizzleTorch( ServerLevel serverLevel, BlockPos pos ) {

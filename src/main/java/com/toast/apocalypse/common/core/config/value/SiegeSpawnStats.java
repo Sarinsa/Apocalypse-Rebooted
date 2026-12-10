@@ -7,8 +7,6 @@ import fathertoast.crust.api.config.common.value.collection.value.DoubleValueCod
 import fathertoast.crust.api.config.common.value.collection.value.IntValueCodec;
 import fathertoast.crust.api.config.common.value.collection.value.MultiValueCodec;
 
-import java.lang.reflect.Field;
-
 import static com.toast.apocalypse.common.core.config.ApocalypseConfig.LUNAR_SIEGE;
 
 /**
@@ -60,7 +58,7 @@ public class SiegeSpawnStats extends MultiValueCodec<SiegeSpawnStats> {
     }
     
     /** The no-args constructor used to create the codec "singleton" and for value loading. */
-    public SiegeSpawnStats() {}
+    public SiegeSpawnStats() { }
     
     /** @return The number of spawns to spawn based on difficulty (in days). */
     public int getCount( double scaledDifficulty ) {
@@ -71,19 +69,14 @@ public class SiegeSpawnStats extends MultiValueCodec<SiegeSpawnStats> {
         return Math.min( minCount.get() + (int) addedCount, maxCount.get() );
     }
     
-    //TODO replace this scary method with getMin() once added to NumberKey
+    /**
+     * @return The given fuzzy double key's min value if it is an instance of {@link NumberKey}.
+     * <br>
+     * Returns {@code 0.0} otherwise.
+     */
     private static double getMin( FuzzyKey<Double> numKey ) {
-        if( numKey instanceof NumberKey.LessThan<Double> || numKey instanceof NumberKey.LessOrEqual<Double> ) {
-            return Double.NEGATIVE_INFINITY; // No minimum
-        }
-        try {
-            // This is the "minimum value" for all other number keys we care about
-            Field value = NumberKey.class.getDeclaredField( "value" );
-            value.setAccessible( true );
-            return (Double) value.get( numKey );
-        }
-        catch( ReflectiveOperationException ex ) {
-            return 0.0; // Should never happen, hopefully
-        }
+        if( numKey instanceof NumberKey<Double> key )
+            return key.getMin();
+        return 0.0;
     }
 }
