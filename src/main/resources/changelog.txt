@@ -10,20 +10,19 @@
     - Acid rain now has a configurable duration multiplier.
     - Acid rain damage now ignores armor and plays the burning hit sound.
     - Fixed acid rain visuals not displaying on dedicated servers when changing dimensions.
-    - "Call of The Shadows" apocalypse event is now more configurable.
     - Added command to advance time to the next full moon night (/apocalypse nextFullMoon).
     - Added wet torch variants for Soul Fire Torch and Redstone Torch.
     - Grump now implements the OwnableEntity interface.
     - Made the Fearwolf's flee logic a bit less clunky.
-    - All of Apocalypse's flying mobs now properly utilize the "minecraft:flying_speed" attribute
+    - All of Apocalypse's flying mobs now properly utilize the "minecraft:flying_speed" attribute.
     - Scrapped old unused "mob wiki" code.
     - Fixed Shadefiend melee attack AI having no cooldown.
     - Rebalanced Fatherly Toast's food stats.
     - Fixed LunarArmorItem not calling super method when overriding IForgeItem#onInventoryTick().
-    - Got rid of pointless packet S2CUpdateEntityVelocity.
+    - Added some new config settings related to the difficulty meter overlay.
     - Renamed some advancements.
   API changes:
-    - Various classes, fields and methods have been renamed and/or had their signatures changed.
+    - A bunch of classes, fields and methods have been renamed and/or had their signatures changed (too lazy to document every single instance).
     - Removed unused interface TriConsumer.
     - Removed unused class RegistryHelper.
     - SeekerAlertEvent is now cancelable.
