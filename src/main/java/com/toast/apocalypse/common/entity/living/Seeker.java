@@ -8,7 +8,7 @@ import com.toast.apocalypse.common.entity.living.ai.MobHurtByTargetGoal;
 import com.toast.apocalypse.common.entity.living.ai.SimpleFlyingMoveControl;
 import com.toast.apocalypse.common.entity.projectile.DestroyerFireballEntity;
 import com.toast.apocalypse.common.entity.projectile.SeekerFireballEntity;
-import com.toast.apocalypse.common.event.ApocalypseEventFactory;
+import com.toast.apocalypse.common.listener.ApocalypseEventFactory;
 import com.toast.apocalypse.common.util.MobHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;

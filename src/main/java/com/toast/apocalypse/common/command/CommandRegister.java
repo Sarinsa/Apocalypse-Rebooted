@@ -8,7 +8,6 @@ public class CommandRegister {
     
     public static void registerCommands( RegisterCommandsEvent event ) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
-        
         ApocalypseBaseCommand.register( dispatcher );
     }
 }

@@ -1,4 +1,4 @@
-package com.toast.apocalypse.common.event;
+package com.toast.apocalypse.common.listener;
 
 import com.toast.apocalypse.common.capability.difficulty.DifficultyCapProvider;
 import com.toast.apocalypse.common.core.Apocalypse;

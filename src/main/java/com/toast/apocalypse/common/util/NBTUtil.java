@@ -13,7 +13,7 @@ public class NBTUtil {
     /**
      * The NBT key used for the "is entity processed" flag.
      *
-     * @see com.toast.apocalypse.common.event.GameEventListener#onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn)
+     * @see com.toast.apocalypse.common.listener.GameEventListener#onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn)
      */
     private static final String TAG_PROCESSED = "Processed";
     

@@ -1,7 +1,7 @@
 package com.toast.apocalypse.common.core.difficulty;
 
 import com.toast.apocalypse.common.core.config.value.PairListValueCodec;
-import com.toast.apocalypse.common.event.GameEventListener;
+import com.toast.apocalypse.common.listener.GameEventListener;
 import com.toast.apocalypse.common.util.DataStructureUtils;
 import fathertoast.crust.api.config.common.value.collection.KeyUsage;
 import fathertoast.crust.api.config.common.value.collection.key.FuzzyKey;
