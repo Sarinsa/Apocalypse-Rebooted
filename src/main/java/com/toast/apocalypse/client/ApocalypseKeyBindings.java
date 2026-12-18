@@ -43,7 +43,7 @@ public final class ApocalypseKeyBindings {
     private static SortedKeyMapping create( int index, String name, int keyCode, IKeyConflictContext conflictContext, InputConstants.Type type ) {
         String id = "key." + Apocalypse.MOD_ID + "." + name;
         // noinspection deprecation
-        Apocalypse.tk( id, WordUtils.capitalizeFully( name ).replaceAll( "_", " " ) );
+        Apocalypse.tk( id, WordUtils.capitalizeFully( name ).replace( "_", " " ) );
         return new SortedKeyMapping( index, id, Apocalypse.MOD_NAME, type, keyCode ).withConflictContext( conflictContext );
     }
     

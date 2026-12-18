@@ -1,6 +1,7 @@
 package com.toast.apocalypse.client.renderer;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.toast.apocalypse.api.client.IDifficultyOverlayHelper;
 import com.toast.apocalypse.client.ApocalypseKeyBindings;
 import com.toast.apocalypse.common.capability.CapabilityHelper;
 import com.toast.apocalypse.common.core.Apocalypse;
@@ -37,11 +38,20 @@ public class DifficultyOverlayRenderHandler {
     /** The current GUI y-position the difficulty text is being drawn at. */
     private static int Y_POS;
     
+    /** Used to toggle the difficulty overlay on/off. */
+    public static boolean VISIBLE = true;
+    
     
     /** Renders the client player's current Apocalypse difficulty level. */
     public static void renderDifficulty( ForgeGui gui, GuiGraphics guiGraphics, int width, int height ) {
         // Reset flag
         IS_RENDERING = false;
+        
+        // Check if we can render based on the current display mode
+        final IDifficultyOverlayHelper.DisplayMode displayMode = CLIENT_CONFIG.DIFFICULTY_OVERLAY.displayMode.get();
+        if( !shouldRender( displayMode ) ) {
+            return;
+        }
         
         final LocalPlayer player = gui.getMinecraft().player;
         
@@ -49,9 +59,6 @@ public class DifficultyOverlayRenderHandler {
         if( player == null ) return;
         // Check if we should render in creative mode
         if( player.isCreative() && !CLIENT_CONFIG.DIFFICULTY_OVERLAY.renderDifficultyInCreative.get() ) return;
-        // Check if keybind only is enabled
-        if( CLIENT_CONFIG.DIFFICULTY_OVERLAY.keybindOnly.get() && !ApocalypseKeyBindings.TOGGLE_DIFFICULTY.isDown() )
-            return;
         
         final long maxDifficulty = CapabilityHelper.getMaxDifficulty( player );
         
@@ -83,8 +90,8 @@ public class DifficultyOverlayRenderHandler {
         
         final String difficultyText = builder.toString();
         
-        X_POS = calcXRenderPos( xAnchor, gui.getBossOverlay(), width, font.width( difficultyText ), xOffset );
-        Y_POS = calcYRenderPos( yAnchor, gui.getBossOverlay(), height, font.lineHeight, yOffset );
+        X_POS = calcRenderPosX( xAnchor, gui.getBossOverlay(), width, font.width( difficultyText ), xOffset );
+        Y_POS = calcRenderPosY( yAnchor, gui.getBossOverlay(), height, font.lineHeight, yOffset );
         
         guiGraphics.drawString( font, difficultyText, X_POS, Y_POS, getColorForDifficulty( difficulty ) );
         RenderSystem.setShaderColor( 1.0F, 1.0F, 1.0F, 1.0F );
@@ -129,7 +136,7 @@ public class DifficultyOverlayRenderHandler {
     }
     
     /** @return Calculates and returns the GUI X-position to draw the difficulty level at. */
-    private static int calcXRenderPos( CrustAnchor anchor, BossHealthOverlay bossHealthOverlay, int guiWidth, int stringWidth, int xOffset ) {
+    private static int calcRenderPosX( CrustAnchor anchor, BossHealthOverlay bossHealthOverlay, int guiWidth, int stringWidth, int xOffset ) {
         if( anchor == null ) return 0;
         
         // Extra offset if boss bar is visible.
@@ -148,7 +155,7 @@ public class DifficultyOverlayRenderHandler {
     }
     
     /** @return Calculates and returns the GUI Y-position to draw the difficulty level at. */
-    private static int calcYRenderPos( CrustAnchor anchor, BossHealthOverlay bossHealthOverlay, int guiHeight, int stringHeight, int yOffset ) {
+    private static int calcRenderPosY( CrustAnchor anchor, BossHealthOverlay bossHealthOverlay, int guiHeight, int stringHeight, int yOffset ) {
         if( anchor == null ) return 0;
         
         // Extra offset if boss bar is visible.
@@ -163,6 +170,16 @@ public class DifficultyOverlayRenderHandler {
             case CENTER -> (guiHeight / 2) - (stringHeight / 2) + yOffset;
             case BOTTOM -> guiHeight - stringHeight + yOffset;
             default -> yOffset;
+        };
+    }
+    
+    /** @return True if the given display mode allows the difficulty overlay to render in its current state. */
+    private static boolean shouldRender( IDifficultyOverlayHelper.DisplayMode displayMode ) {
+        return switch( displayMode ) {
+            case STATIC -> true;
+            case KEY_HELD -> ApocalypseKeyBindings.TOGGLE_DIFFICULTY.isDown();
+            case TOGGLE -> VISIBLE;
+            case OFF -> false;
         };
     }
 }

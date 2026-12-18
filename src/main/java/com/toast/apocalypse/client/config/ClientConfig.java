@@ -1,5 +1,6 @@
 package com.toast.apocalypse.client.config;
 
+import com.toast.apocalypse.api.client.IDifficultyOverlayHelper;
 import com.toast.apocalypse.client.ClientUtil;
 import fathertoast.crust.api.config.common.AbstractConfigCategory;
 import fathertoast.crust.api.config.common.AbstractConfigFile;
@@ -24,6 +25,8 @@ public class ClientConfig extends AbstractConfigFile {
     
     public static class DifficultyOverlay extends AbstractConfigCategory<ClientConfig> {
         
+        public final EnumField<IDifficultyOverlayHelper.DisplayMode> displayMode;
+        
         public final EnumField<CrustAnchor> xAnchor;
         public final EnumField<CrustAnchor> yAnchor;
         public final IntField xOffset;
@@ -35,11 +38,25 @@ public class ClientConfig extends AbstractConfigFile {
         public final BooleanField stackBossBarYOffset;
         
         public final BooleanField renderDifficultyInCreative;
-        public final BooleanField keybindOnly;
+        
         
         DifficultyOverlay( ClientConfig parent ) {
             super( parent, "difficulty_overlay",
                     "Contains display settings for the difficulty overlay displayed in-game." );
+            
+            displayMode = SPEC.define( new EnumField<>( "display_mode", IDifficultyOverlayHelper.DisplayMode.STATIC,
+                    "Determines the display mode of the difficulty overlay.",
+                    enumDesc( IDifficultyOverlayHelper.DisplayMode.STATIC,
+                            "Difficulty meter is always visible." ),
+                    enumDesc( IDifficultyOverlayHelper.DisplayMode.KEY_HELD,
+                            "Difficulty meter is only visible while pressing the configured keybinding." ),
+                    enumDesc( IDifficultyOverlayHelper.DisplayMode.TOGGLE,
+                            "Difficulty meter is toggled on/off using the configured keybinding." ),
+                    enumDesc( IDifficultyOverlayHelper.DisplayMode.OFF,
+                            "Turns the difficulty meter off." )
+            ) );
+            
+            SPEC.newLine();
             
             xAnchor = SPEC.define( new EnumField<>( "x_anchor", CrustAnchor.CENTER, CrustAnchor.HORIZONTAL,
                     "Determines the base X position on the screen where the difficulty counter should render." ) );
@@ -65,8 +82,15 @@ public class ClientConfig extends AbstractConfigFile {
             
             renderDifficultyInCreative = SPEC.define( new BooleanField( "display_in_creative", true,
                     "If disabled, difficulty counter will not be displayed in creative mode." ) );
-            keybindOnly = SPEC.define( new BooleanField( "keybind_only", false,
-                    "If enabled, difficulty counter will only be displayed if the Apocalypse difficulty keybind is held." ) );
+        }
+        
+        /**
+         * @return The given enum's name and description as a string in the following format:
+         * <br>
+         * {@code NAME - description}.
+         */
+        private static String enumDesc( Enum<?> value, String description ) {
+            return value.name() + " - " + description;
         }
     }
     

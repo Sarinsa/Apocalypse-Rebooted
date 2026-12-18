@@ -2,6 +2,7 @@ package com.toast.apocalypse.client.event;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.toast.apocalypse.client.ApocalypseKeyBindings;
+import com.toast.apocalypse.client.renderer.DifficultyOverlayRenderHandler;
 import com.toast.apocalypse.common.entity.living.Grump;
 import com.toast.apocalypse.common.misc.PlayerKeyBindInfo;
 import com.toast.apocalypse.common.network.NetworkHelper;
@@ -12,15 +13,11 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+/** Apocalypse's key input listener. */
 public class KeyInputListener {
     
-    /** The game. Woah. */
-    private final Minecraft mc;
-    
-    
-    public KeyInputListener() {
-        this.mc = Minecraft.getInstance();
-    }
+    /** The game. Incredible! */
+    private final Minecraft mc = Minecraft.getInstance();
     
     
     /** Called when a keyboard key input occurs, such as pressing, releasing, or repeating a key. */
@@ -42,6 +39,8 @@ public class KeyInputListener {
                         handleGrumpDescent( true );
                     else if( key( event, ApocalypseKeyBindings.GRUMP_INTERACTION ) )
                         handleGrumpInteract();
+                    else if( key( event, ApocalypseKeyBindings.TOGGLE_DIFFICULTY ) )
+                        handleToggleDifficulty();
                 }
                 case InputConstants.REPEAT -> {
                     // Nothing to do yet.
@@ -54,7 +53,6 @@ public class KeyInputListener {
     private void handleInventoryPress() {
         final LocalPlayer player = mc.player;
         if( player == null ) return;
-        
         // Open the Grump inventory if the player is riding a Grump
         if( player.getVehicle() instanceof Grump ) {
             NetworkHelper.requestOpenGrumpInventory( player.getUUID() );
@@ -69,7 +67,6 @@ public class KeyInputListener {
     private void handleGrumpDescent( boolean keyPressed ) {
         final LocalPlayer player = mc.player;
         if( player == null ) return;
-        
         PlayerKeyBindInfo.getInfo( player.getUUID() ).grumpDescent.setValue( keyPressed );
         NetworkHelper.requestGrumpDescentUpdate( player.getUUID(), keyPressed );
     }
@@ -82,9 +79,17 @@ public class KeyInputListener {
     private void handleGrumpInteract() {
         final LocalPlayer player = mc.player;
         if( player == null ) return;
-        
         Vec3 lookVec = player.getViewVector( 1.0F ).scale( player.getBbWidth() );
         NetworkHelper.requestGrumpInteractUpdate( player.getUUID(), lookVec );
+    }
+    
+    /**
+     * Called when the "Toggle difficulty" key is pressed.
+     *
+     * @see ApocalypseKeyBindings#TOGGLE_DIFFICULTY
+     */
+    private void handleToggleDifficulty() {
+        DifficultyOverlayRenderHandler.VISIBLE = !DifficultyOverlayRenderHandler.VISIBLE;
     }
     
     /**
