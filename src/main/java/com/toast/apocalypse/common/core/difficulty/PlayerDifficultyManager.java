@@ -5,13 +5,14 @@ import com.toast.apocalypse.api.lib.ApocalypseObjects;
 import com.toast.apocalypse.common.capability.CapabilityHelper;
 import com.toast.apocalypse.common.core.Apocalypse;
 import com.toast.apocalypse.common.core.config.ApocalypseConfig;
+import com.toast.apocalypse.common.core.config.base.EventConfig;
 import com.toast.apocalypse.common.core.config.util.ServerConfigHelper;
 import com.toast.apocalypse.common.core.mod_event.ApocalypseEventRegistry;
-import com.toast.apocalypse.common.core.mod_event.EventType;
+import com.toast.apocalypse.common.core.mod_event.ApocalypseEventType;
 import com.toast.apocalypse.common.core.mod_event.IEventPredicate;
 import com.toast.apocalypse.common.core.mod_event.events.AbstractEvent;
-import com.toast.apocalypse.common.event.ApocalypseEventFactory;
 import com.toast.apocalypse.common.item.LunarArmorItem;
+import com.toast.apocalypse.common.listener.ApocalypseEventFactory;
 import com.toast.apocalypse.common.network.NetworkHelper;
 import com.toast.apocalypse.common.network.message.S2CSimpleClientTask;
 import com.toast.apocalypse.common.triggers.ApocalypseTriggers;
@@ -22,6 +23,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -85,7 +87,7 @@ public final class PlayerDifficultyManager {
     /** A map of Apocalypse world info per level. */
     private final Map<Level, WorldInfo> worldInfo = new HashMap<>();
     /** A map containing each online player's currently running events. */
-    private final Map<UUID, Map<EventType<?>, AbstractEvent>> playerEvents = new HashMap<>();
+    private final Map<UUID, Map<ApocalypseEventType<?>, AbstractEvent>> playerEvents = new HashMap<>();
     
     /** The current server instance. */
     private MinecraftServer server;
@@ -293,6 +295,7 @@ public final class PlayerDifficultyManager {
                 if( server.overworld().getGameTime() > 0L ) {
                     // Update player difficulty and event
                     for( ServerPlayer player : server.getPlayerList().getPlayers() ) {
+                        // noinspection resource
                         if( player.level().isLoaded( BlockPos.containing( player.position() ) ) ) {
                             updatePlayerDifficulty( player );
                             
@@ -376,6 +379,7 @@ public final class PlayerDifficultyManager {
                     }
                 }
                 if( playSound ) {
+                    // noinspection resource
                     serverPlayer.level().playSound(
                             null,
                             serverPlayer.blockPosition(),
@@ -435,25 +439,25 @@ public final class PlayerDifficultyManager {
     @SuppressWarnings( "ConstantConditions" )
     public void updatePlayerEvent( ServerPlayer player ) {
         final ServerLevel level = player.serverLevel();
-        final Map<EventType<?>, AbstractEvent> events = playerEvents.get( player.getUUID() );
+        final Map<ApocalypseEventType<?>, AbstractEvent> events = playerEvents.get( player.getUUID() );
         final double scaledDifficulty = CapabilityHelper.getScaledDifficulty( player );
         
-        // Loop through running events and
-        // stop any events that should no longer run.
+        // Remove running events that no longer qualify to run
         events.values().removeIf( ( abstractEvent ) -> {
-            if( !abstractEvent.shouldContinueRunning( level, player, scaledDifficulty, this ) ) {
+            if( !ApocalypseEventRegistry.isEnabled( abstractEvent.getType() )
+                    || !abstractEvent.shouldContinueRunning( level, player, scaledDifficulty, this ) ) {
                 return stopEvent( player, abstractEvent );
             }
             return false;
         } );
         
-        // Tick current events
+        // Tick running events
         for( AbstractEvent abstractEvent : events.values() ) {
             abstractEvent.update( level, player, this );
         }
         
         // Check for events to start
-        for( EventType<?> type : ApocalypseEventRegistry.allTypes() ) {
+        ApocalypseEventRegistry.forEachEnabled( ( id, type ) -> {
             if( !events.containsKey( type ) ) {
                 IEventPredicate startPredicate = type.getStartPredicate();
                 
@@ -461,7 +465,7 @@ public final class PlayerDifficultyManager {
                     startEvent( player, type );
                 }
             }
-        }
+        } );
     }
     
     /**
@@ -470,20 +474,22 @@ public final class PlayerDifficultyManager {
      * @param player    The player to start the event for.
      * @param eventType The event type of the event to start.
      */
-    private void startEvent( ServerPlayer player, EventType<?> eventType ) {
+    private void startEvent( ServerPlayer player, ApocalypseEventType<?> eventType ) {
         final int eventId = eventType.getId();
-        // Allow listeners to prevent the event from starting.
+        // Allow listeners to prevent the event from starting
         if( ApocalypseEventFactory.fireApocalypseEventStarting( player, eventId ) ) return;
         
         final AbstractEvent newEvent = eventType.createEvent();
-        
         newEvent.onStart( server, player );
         playerEvents.get( player.getUUID() ).put( eventType, newEvent );
         
-        if( eventType.getEventStartMessage() != null && ApocalypseConfig.MISC.EVENTS.displayStartMessage.get() ) {
-            player.displayClientMessage( eventType.getEventStartMessage(), true );
+        // Display startup message, if enabled
+        EventConfig cfg = eventType.getConfig().get();
+        Component startMsg = eventType.getStartMessage();
+        if( cfg.BASE.showMessages.get() && startMsg != null ) {
+            player.displayClientMessage( eventType.getStartMessage(), !cfg.BASE.showMsgInChat.get() );
         }
-        // Notify listeners that this event has started.
+        // Notify listeners that this event has started
         ApocalypseEventFactory.fireApocalypseEventStarted( true, player, eventId );
     }
     
@@ -516,7 +522,7 @@ public final class PlayerDifficultyManager {
      * Returns null if the internal event map does not contain a key of the given player's UUID.
      */
     @Nullable
-    public Set<EventType<?>> getEventTypes( ServerPlayer player ) {
+    public Set<ApocalypseEventType<?>> getEventTypes( ServerPlayer player ) {
         final UUID uuid = player.getUUID();
         return playerEvents.containsKey( uuid ) ? ImmutableSet.copyOf( playerEvents.get( uuid ).keySet() ) : null;
     }
@@ -526,7 +532,7 @@ public final class PlayerDifficultyManager {
      * associated with the given event type. Returns null if the event is not running.
      */
     @Nullable
-    public AbstractEvent getEvent( ServerPlayer player, EventType<?> eventType ) {
+    public AbstractEvent getEvent( ServerPlayer player, ApocalypseEventType<?> eventType ) {
         UUID uuid = player.getUUID();
         if( !playerEvents.containsKey( uuid ) ) return null;
         return playerEvents.get( uuid ).getOrDefault( eventType, null );
@@ -556,7 +562,7 @@ public final class PlayerDifficultyManager {
             for( CompoundTag eventData : eventDataList ) {
                 try {
                     if( NBTHelper.containsNumber( eventData, AbstractEvent.TAG_EVENT_ID ) ) {
-                        final EventType<?> eventType = ApocalypseEventRegistry.getFromId( eventData.getInt( AbstractEvent.TAG_EVENT_ID ) );
+                        final ApocalypseEventType<?> eventType = ApocalypseEventRegistry.getFromId( eventData.getInt( AbstractEvent.TAG_EVENT_ID ) );
                         
                         if( eventType != null ) {
                             AbstractEvent event = eventType.createEvent();
