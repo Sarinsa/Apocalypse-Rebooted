@@ -1,10 +1,10 @@
 package com.toast.apocalypse.common.core.config;
 
 import com.toast.apocalypse.api.lib.ApocalypseObjects;
+import com.toast.apocalypse.common.core.config.base.EventConfig;
 import com.toast.apocalypse.common.core.config.value.UsageRestrictedKeyParser;
 import com.toast.apocalypse.common.core.register.ApocalypseEntities;
 import fathertoast.crust.api.config.common.AbstractConfigCategory;
-import fathertoast.crust.api.config.common.AbstractConfigFile;
 import fathertoast.crust.api.config.common.ConfigManager;
 import fathertoast.crust.api.config.common.field.BooleanField;
 import fathertoast.crust.api.config.common.field.DoubleField;
@@ -32,15 +32,15 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.registries.ForgeRegistries;
 
-public class AcidRainConfig extends AbstractConfigFile {
+public class AcidRainConfig extends EventConfig {
     
     public final General GENERAL;
     public final WorldDegradation WORLD_DEGRADATION;
     
     /** Builds the config spec that should be used for this config. */
     public AcidRainConfig( ConfigManager cfgManager, String cfgName ) {
-        super( cfgManager, cfgName, false,
-                "This config contains settings related to Apocalypse's acid rain event."
+        super( cfgManager, cfgName, "If true, acid rain is enabled and has a chance to trigger when it starts raining.",
+                false, "This config contains settings related to Apocalypse's acid rain event."
         );
         EntitySetField.describe( SPEC );
         BlockStateMapField.describe( SPEC );

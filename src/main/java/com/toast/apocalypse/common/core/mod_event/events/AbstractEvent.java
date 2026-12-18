@@ -1,7 +1,7 @@
 package com.toast.apocalypse.common.core.mod_event.events;
 
 import com.toast.apocalypse.common.core.difficulty.PlayerDifficultyManager;
-import com.toast.apocalypse.common.core.mod_event.EventType;
+import com.toast.apocalypse.common.core.mod_event.ApocalypseEventType;
 import fathertoast.crust.api.lib.NBTHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -17,19 +17,19 @@ public abstract class AbstractEvent {
     public static final String TAG_DEATH_COUNT = "PlayerDeathCount";
     
     /** The event's event type. */
-    protected final EventType<?> type;
+    protected final ApocalypseEventType<?> type;
     
     /** Increments by 1 every time the player dies. */
     protected int deathCount = 0;
     
     
-    public AbstractEvent( EventType<?> type ) {
+    public AbstractEvent( ApocalypseEventType<?> type ) {
         this.type = type;
     }
     
     
-    /** @return The {@link EventType} of this event. */
-    public final EventType<?> getType() {
+    /** @return The {@link ApocalypseEventType} of this event. */
+    public final ApocalypseEventType<?> getType() {
         return type;
     }
     
@@ -85,7 +85,7 @@ public abstract class AbstractEvent {
      *
      * @param data The tag to write to.
      */
-    protected void writeAdditional( CompoundTag data ) {}
+    protected void writeAdditional( CompoundTag data ) { }
     
     /**
      * Loads this event's data from the given NBT.
@@ -104,5 +104,5 @@ public abstract class AbstractEvent {
      *
      * @param data the tag to read from.
      */
-    protected void readAdditional( CompoundTag data, ServerPlayer player, ServerLevel level ) {}
+    protected void readAdditional( CompoundTag data, ServerPlayer player, ServerLevel level ) { }
 }

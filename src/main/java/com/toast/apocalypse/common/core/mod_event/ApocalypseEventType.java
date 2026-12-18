@@ -1,28 +1,53 @@
 package com.toast.apocalypse.common.core.mod_event;
 
+import com.toast.apocalypse.common.core.config.base.EventConfig;
 import com.toast.apocalypse.common.core.mod_event.events.AbstractEvent;
 import net.minecraft.network.chat.Component;
 
 import javax.annotation.Nullable;
+import java.util.function.Supplier;
 
-public class EventType<T extends AbstractEvent> {
+public class ApocalypseEventType<T extends AbstractEvent> {
     
+    /** This event type's event factory. Used when starting up new events. */
     private final IEventFactory<T> factory;
+    /** The numerical ID of this event type. */
     private final int id;
+    /** The readable name of this event type. */
     private final String name;
+    
+    /** This event type's startup message. */
     @Nullable
     private final Component startMessage;
+    /** This event type's startup predicate. */
     @Nullable
     private final IEventPredicate startPredicate;
     
-    public EventType( int id, String name, IEventFactory<T> factory, @Nullable Component startMessage,
-                      @Nullable IEventPredicate startPredicate ) {
+    /** This event type's config supplier. */
+    private final Supplier<? extends EventConfig> cfgSupplier;
+    
+    
+    /**
+     * Creates a new instance.
+     *
+     * @param id             The numerical ID of the event type.
+     * @param name           The name of the event type.
+     * @param factory        This event type's event factory.
+     * @param startMessage   The startup message to display.
+     * @param startPredicate A predicate that must evaluate as true for this event type to start its event.
+     *                       This should be null for events that are intended to be manually started.
+     * @param cfgSupplier    A supplier that returns the event config associated with this event type.
+     */
+    public ApocalypseEventType( int id, String name, IEventFactory<T> factory, @Nullable Component startMessage,
+                                @Nullable IEventPredicate startPredicate, Supplier<? extends EventConfig> cfgSupplier ) {
         this.factory = factory;
         this.name = name;
         this.id = id;
         this.startMessage = startMessage;
         this.startPredicate = startPredicate;
+        this.cfgSupplier = cfgSupplier;
     }
+    
     
     /** @return A new event instance using this event type's factory. */
     public final T createEvent() {
@@ -36,7 +61,7 @@ public class EventType<T extends AbstractEvent> {
     
     /** @return The component to display to the player when the event starts. */
     @Nullable
-    public final Component getEventStartMessage() {
+    public final Component getStartMessage() {
         return startMessage;
     }
     
@@ -49,6 +74,11 @@ public class EventType<T extends AbstractEvent> {
     @Nullable
     public final IEventPredicate getStartPredicate() {
         return startPredicate;
+    }
+    
+    /** @return This event type's config supplier. */
+    public final Supplier<? extends EventConfig> getConfig() {
+        return cfgSupplier;
     }
     
     /**
@@ -65,6 +95,6 @@ public class EventType<T extends AbstractEvent> {
     }
     
     public interface IEventFactory<T> {
-        T create( EventType<?> type );
+        T create( ApocalypseEventType<?> type );
     }
 }

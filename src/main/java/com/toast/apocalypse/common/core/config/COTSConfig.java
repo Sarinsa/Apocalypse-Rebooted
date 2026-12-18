@@ -1,10 +1,9 @@
 package com.toast.apocalypse.common.core.config;
 
 import com.toast.apocalypse.api.lib.ApocalypseObjects;
+import com.toast.apocalypse.common.core.config.base.EventConfig;
 import fathertoast.crust.api.config.common.AbstractConfigCategory;
-import fathertoast.crust.api.config.common.AbstractConfigFile;
 import fathertoast.crust.api.config.common.ConfigManager;
-import fathertoast.crust.api.config.common.field.BooleanField;
 import fathertoast.crust.api.config.common.field.EnvironmentListField;
 import fathertoast.crust.api.config.common.field.IntField;
 import fathertoast.crust.api.config.common.field.collection.RegistryWeightedListField;
@@ -14,14 +13,14 @@ import fathertoast.crust.api.config.common.value.environment.EnvironmentList;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.registries.ForgeRegistries;
 
-public class COTSConfig extends AbstractConfigFile {
+public class COTSConfig extends EventConfig {
     
     public final COTSConfig.General GENERAL;
     
     /** Builds the config spec that should be used for this config. */
     public COTSConfig( ConfigManager cfgManager, String cfgName ) {
-        super( cfgManager, cfgName, false,
-                "This config contains settings related to Apocalypse's 'Call of The Shadows' event."
+        super( cfgManager, cfgName, "If true, this event can trigger if the circumstances are correct. See below settings.",
+                false, "This config contains settings related to Apocalypse's 'Call of The Shadows' event."
         );
         GENERAL = new COTSConfig.General( this );
         
@@ -33,7 +32,6 @@ public class COTSConfig extends AbstractConfigFile {
     
     public static class General extends AbstractConfigCategory<COTSConfig> {
         
-        public final BooleanField enabled;
         public final IntField.RandomRange blindnessTicks;
         
         public final EnvironmentListField<Boolean> conditions;
@@ -42,11 +40,6 @@ public class COTSConfig extends AbstractConfigFile {
         General( COTSConfig parent ) {
             super( parent, "general",
                     "General event settings" );
-            
-            enabled = SPEC.define( new BooleanField( "enabled", true,
-                    "If true, this event is enabled and will trigger if the circumstances are correct. See below settings." ) );
-            
-            SPEC.newLine();
             
             blindnessTicks = new IntField.RandomRange( SPEC, "blindness_ticks", 40, 60, IntField.Range.TOKEN_NEGATIVE,
                     "The min and max (inclusive) duration in ticks for the blindness potion effect that is applied to players when this event spawns a mob." );

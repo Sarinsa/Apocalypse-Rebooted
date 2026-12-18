@@ -1,10 +1,10 @@
 package com.toast.apocalypse.common.core.config;
 
+import com.toast.apocalypse.common.core.config.base.EventConfig;
 import com.toast.apocalypse.common.core.config.value.SiegeSpawnStats;
 import com.toast.apocalypse.common.core.register.ApocalypseEntities;
 import com.toast.apocalypse.common.util.References;
 import fathertoast.crust.api.config.common.AbstractConfigCategory;
-import fathertoast.crust.api.config.common.AbstractConfigFile;
 import fathertoast.crust.api.config.common.ConfigManager;
 import fathertoast.crust.api.config.common.field.BooleanField;
 import fathertoast.crust.api.config.common.field.DoubleField;
@@ -17,7 +17,7 @@ import fathertoast.crust.api.config.common.value.environment.EnvironmentList;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.registries.ForgeRegistries;
 
-public class LunarSiegeConfig extends AbstractConfigFile {
+public class LunarSiegeConfig extends EventConfig {
     
     public final General GENERAL;
     public final Pacing PACING;
@@ -26,8 +26,9 @@ public class LunarSiegeConfig extends AbstractConfigFile {
     
     /** Builds the config spec that should be used for this config. */
     public LunarSiegeConfig( ConfigManager cfgManager, String cfgName ) {
-        super( cfgManager, cfgName, false,
-                "This config contains settings related to Apocalypse's Lunar Sieges / Full moon events."
+        super( cfgManager, cfgName, "If enabled, every full moon night a 'lunar siege' will start, spawning stronger monsters and full moon monsters. " +
+                        "More settings related to this can be found further down in the config.",
+                false, "This config contains settings related to Apocalypse's Lunar Sieges / Full moon events."
         );
         RegistryValueListField.describe( SPEC );
         
@@ -42,7 +43,6 @@ public class LunarSiegeConfig extends AbstractConfigFile {
     
     public static class General extends AbstractConfigCategory<LunarSiegeConfig> {
         
-        public final BooleanField enableLunarSieges;
         public final BooleanField denySleep;
         public final EnvironmentListField<Double> siegeSpawningConditions;
         
@@ -50,9 +50,6 @@ public class LunarSiegeConfig extends AbstractConfigFile {
             super( parent, "general",
                     "General event settings." );
             
-            enableLunarSieges = SPEC.define( new BooleanField( "enable_lunar_sieges", true,
-                    "If enabled, every full moon night a 'lunar siege' will start, spawning stronger monsters and full moon monsters.",
-                    "More settings related to this can be found further down in this config." ) );
             denySleep = SPEC.define( new BooleanField( "deny_sleep", true,
                     "If enabled, players cannot sleep through full moon nights." ) );
             siegeSpawningConditions = SPEC.define( new EnvironmentListField<>( "siege_spawning_chance",

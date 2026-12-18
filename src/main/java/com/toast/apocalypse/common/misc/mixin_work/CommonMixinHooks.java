@@ -37,10 +37,11 @@ public class CommonMixinHooks {
      * The custom check is only run if it is thundering in the world and Thunderstorm
      * event is enabled for Apocalypse.
      */
+    @SuppressWarnings( "unused" )
     public static void onCanSpawnAtBody( SpawnPlacements.Type type, LevelReader levelReader,
                                          BlockPos pos, EntityType<?> entityType, CallbackInfoReturnable<Boolean> cir ) {
         if( type == SpawnPlacements.Type.NO_RESTRICTIONS || type == SpawnPlacements.Type.ON_GROUND ) {
-            if( levelReader instanceof Level level && ApocalypseConfig.THUNDERSTORM.GENERAL.enabled.get() && level.isThundering() ) {
+            if( levelReader instanceof Level level && ApocalypseConfig.THUNDERSTORM.BASE.enabled.get() && level.isThundering() ) {
                 BlockPos belowPos = pos.below();
                 BlockState state = level.getBlockState( pos );
                 BlockState belowState = level.getBlockState( belowPos );

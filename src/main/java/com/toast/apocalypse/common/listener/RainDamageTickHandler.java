@@ -1,4 +1,4 @@
-package com.toast.apocalypse.common.event;
+package com.toast.apocalypse.common.listener;
 
 import com.toast.apocalypse.common.core.Apocalypse;
 import com.toast.apocalypse.common.core.difficulty.PlayerDifficultyManager;
@@ -51,11 +51,11 @@ public final class RainDamageTickHandler {
     @SubscribeEvent
     public static void onServerTick( TickEvent.ServerTickEvent event ) {
         if( event.phase != TickEvent.Phase.END ||
-                // Do nothing if all acid rain damage is disabled
+                // Do nothing if event type or all acid rain damage is disabled
+                !ACID_RAIN.BASE.enabled.get() ||
                 ACID_RAIN.GENERAL.healthDamage.getDouble() <= 0.0 && ACID_RAIN.GENERAL.durabilityDamage.getInt() <= 0 ) {
             return;
         }
-        
         if( ++timeNextDamageCheck >= ACID_RAIN.GENERAL.damageTicks.get() ) {
             timeNextDamageCheck = 0;
             

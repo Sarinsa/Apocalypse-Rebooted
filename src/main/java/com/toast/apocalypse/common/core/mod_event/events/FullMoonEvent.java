@@ -6,7 +6,7 @@ import com.toast.apocalypse.common.capability.CapabilityHelper;
 import com.toast.apocalypse.common.core.Apocalypse;
 import com.toast.apocalypse.common.core.config.ApocalypseConfig;
 import com.toast.apocalypse.common.core.difficulty.PlayerDifficultyManager;
-import com.toast.apocalypse.common.core.mod_event.EventType;
+import com.toast.apocalypse.common.core.mod_event.ApocalypseEventType;
 import com.toast.apocalypse.common.core.register.ApocalypseEntities;
 import com.toast.apocalypse.common.tag.ApocalypseEntityTags;
 import com.toast.apocalypse.common.util.ItemStackUtils;
@@ -114,7 +114,7 @@ public final class FullMoonEvent extends AbstractEvent {
     private int remainingMobsToSpawn;
     
     
-    public FullMoonEvent( EventType<?> type ) {
+    public FullMoonEvent( ApocalypseEventType<?> type ) {
         super( type );
         bossEvent.setProgress( 0.0F );
     }
@@ -122,7 +122,7 @@ public final class FullMoonEvent extends AbstractEvent {
     /** @return True if this event can start. */
     @SuppressWarnings( "unused" )
     public static boolean canStart( ServerLevel serverLevel, ServerPlayer player, double scaledDifficulty, PlayerDifficultyManager difficultyManager ) {
-        return ApocalypseConfig.LUNAR_SIEGE.GENERAL.enableLunarSieges.get() && scaledDifficulty > 0 && difficultyManager.isFullMoonNight();
+        return scaledDifficulty > 0 && difficultyManager.isFullMoonNight();
     }
     
     /** Called when this event starts. */

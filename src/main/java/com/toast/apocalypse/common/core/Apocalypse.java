@@ -10,8 +10,8 @@ import com.toast.apocalypse.common.core.config.ApocalypseServerConfig;
 import com.toast.apocalypse.common.core.difficulty.PlayerDifficultyManager;
 import com.toast.apocalypse.common.core.mod_event.ApocalypseEventRegistry;
 import com.toast.apocalypse.common.core.register.*;
-import com.toast.apocalypse.common.event.CapabilityAttachListener;
-import com.toast.apocalypse.common.event.GameEventListener;
+import com.toast.apocalypse.common.listener.CapabilityAttachListener;
+import com.toast.apocalypse.common.listener.GameEventListener;
 import com.toast.apocalypse.common.network.PacketHandler;
 import com.toast.apocalypse.common.triggers.ApocalypseTriggers;
 import com.toast.apocalypse.common.util.VersionCheckHelper;
@@ -133,6 +133,7 @@ public final class Apocalypse {
         MinecraftForge.EVENT_BUS.register( new CapabilityAttachListener() );
         MinecraftForge.EVENT_BUS.register( getDifficultyManager() );
         MinecraftForge.EVENT_BUS.addListener( CommandRegister::registerCommands );
+        MinecraftForge.EVENT_BUS.addListener( ApocalypseEventRegistry::onConfigLoad );
         
         // Register game objects
         ApocalypseBlocks.register( eventBus );

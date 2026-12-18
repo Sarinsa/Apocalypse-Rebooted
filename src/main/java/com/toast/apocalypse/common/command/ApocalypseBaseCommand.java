@@ -6,7 +6,7 @@ import com.toast.apocalypse.common.capability.CapabilityHelper;
 import com.toast.apocalypse.common.command.argument.DifficultyArgument;
 import com.toast.apocalypse.common.command.argument.MaxDifficultyArgument;
 import com.toast.apocalypse.common.core.Apocalypse;
-import com.toast.apocalypse.common.core.mod_event.EventType;
+import com.toast.apocalypse.common.core.mod_event.ApocalypseEventType;
 import com.toast.apocalypse.common.util.References;
 import com.toast.apocalypse.datagen.lang.TranslationKey;
 import fathertoast.crust.api.lib.CrustCmdHelper;
@@ -179,7 +179,7 @@ public class ApocalypseBaseCommand {
             final double scaledDifficulty = CapabilityHelper.fractalDivByDayLength( difficulty );
             final long maxDifficulty = CapabilityHelper.getMaxDifficulty( playerEntity );
             final double scaledMaxDifficulty = CapabilityHelper.fractalDivByDayLength( maxDifficulty );
-            final Set<EventType<?>> eventTypes = Apocalypse.INSTANCE.getDifficultyManager().getEventTypes( playerEntity );
+            final Set<ApocalypseEventType<?>> eventTypes = Apocalypse.INSTANCE.getDifficultyManager().getEventTypes( playerEntity );
             
             source.sendSystemMessage( Component.literal(
                     "Player difficulty: " + (difficulty < 0 ? ChatFormatting.YELLOW : ChatFormatting.GREEN) +
@@ -195,7 +195,7 @@ public class ApocalypseBaseCommand {
             }
             else {
                 source.sendSystemMessage( Component.literal( "Current events: " ) );
-                for( EventType<?> eventType : eventTypes ) {
+                for( ApocalypseEventType<?> eventType : eventTypes ) {
                     final String s = String.valueOf( ChatFormatting.GREEN ) +
                             eventType.getId() + ChatFormatting.WHITE +
                             "(" + ChatFormatting.GRAY + eventType.getName() + ChatFormatting.WHITE + ")";

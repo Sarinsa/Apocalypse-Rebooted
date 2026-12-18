@@ -2,7 +2,7 @@ package com.toast.apocalypse.common.core.mod_event.events;
 
 import com.toast.apocalypse.common.core.Apocalypse;
 import com.toast.apocalypse.common.core.difficulty.PlayerDifficultyManager;
-import com.toast.apocalypse.common.core.mod_event.EventType;
+import com.toast.apocalypse.common.core.mod_event.ApocalypseEventType;
 import com.toast.apocalypse.datagen.lang.TranslationKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -17,9 +17,10 @@ public final class AcidRainEvent extends AbstractEvent {
             "The air reeks of sulphur, death falls from the sky" );
     
     
-    public AcidRainEvent( EventType<?> type ) {
+    public AcidRainEvent( ApocalypseEventType<?> type ) {
         super( type );
     }
+    
     
     /** @return True if this event can start. */
     @SuppressWarnings( "unused" )

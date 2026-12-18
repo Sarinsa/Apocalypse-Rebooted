@@ -1,4 +1,4 @@
-package com.toast.apocalypse.common.event;
+package com.toast.apocalypse.common.listener;
 
 import com.toast.apocalypse.api.event.ApocalypseEvent;
 import com.toast.apocalypse.api.event.SeekerAlertEvent;

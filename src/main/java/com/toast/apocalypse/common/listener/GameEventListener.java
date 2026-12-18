@@ -1,4 +1,4 @@
-package com.toast.apocalypse.common.event;
+package com.toast.apocalypse.common.listener;
 
 import com.toast.apocalypse.api.entity.ILunarSiegeMob;
 import com.toast.apocalypse.api.lib.ApocalypseObjects;
@@ -236,7 +236,7 @@ public final class GameEventListener {
         }
         // Completely ignore spawn placement checks if thunderstorm event is running
         if( event.getLevel() instanceof ServerLevel level ) {
-            if( ApocalypseConfig.THUNDERSTORM.GENERAL.enabled.get() && level.isThundering() && entity instanceof Enemy ) {
+            if( ApocalypseConfig.THUNDERSTORM.BASE.enabled.get() && level.isThundering() && entity instanceof Enemy ) {
                 if( !ApocalypseConfig.THUNDERSTORM.GENERAL.spawnsIgnoreLight.get() ) {
                     event.setResult( Monster.isDarkEnoughToSpawn( level, event.getPos(), event.getRandom() )
                             ? Event.Result.ALLOW
@@ -254,7 +254,7 @@ public final class GameEventListener {
     public void onSpawnPositionCheck( MobSpawnEvent.PositionCheck event ) {
         if( event.getSpawnType() != MobSpawnType.NATURAL ) return;
         
-        if( event.getLevel() instanceof Level level && ApocalypseConfig.THUNDERSTORM.GENERAL.enabled.get() && level.isThundering() ) {
+        if( event.getLevel() instanceof Level level && ApocalypseConfig.THUNDERSTORM.BASE.enabled.get() && level.isThundering() ) {
             // Allow enemy entities to spawn anywhere during thunderstorms, if enabled
             if( event.getEntity() instanceof Enemy ) {
                 event.setResult( Event.Result.ALLOW );

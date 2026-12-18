@@ -1,9 +1,8 @@
 package com.toast.apocalypse.common.core.mod_event.events;
 
 import com.toast.apocalypse.common.core.Apocalypse;
-import com.toast.apocalypse.common.core.config.ApocalypseConfig;
 import com.toast.apocalypse.common.core.difficulty.PlayerDifficultyManager;
-import com.toast.apocalypse.common.core.mod_event.EventType;
+import com.toast.apocalypse.common.core.mod_event.ApocalypseEventType;
 import com.toast.apocalypse.datagen.lang.TranslationKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -18,14 +17,14 @@ public final class ThunderstormEvent extends AbstractEvent {
             "The sky grows dark, a storm is coming" );
     
     
-    public ThunderstormEvent( EventType<?> type ) {
+    public ThunderstormEvent( ApocalypseEventType<?> type ) {
         super( type );
     }
     
     /** @return True if this event can start. */
     @SuppressWarnings( "unused" )
     public static boolean canStart( ServerLevel serverLevel, ServerPlayer player, double scaledDifficulty, PlayerDifficultyManager difficultyManager ) {
-        return ApocalypseConfig.THUNDERSTORM.GENERAL.enabled.get() && serverLevel.isThundering();
+        return serverLevel.isThundering();
     }
     
     /** Called when this event starts. */
@@ -43,7 +42,7 @@ public final class ThunderstormEvent extends AbstractEvent {
     /** Called before each update to check if this event should keep running. */
     @Override
     public boolean shouldContinueRunning( ServerLevel level, ServerPlayer player, double scaledDifficulty, PlayerDifficultyManager difficultyManager ) {
-        return ApocalypseConfig.THUNDERSTORM.GENERAL.enabled.get() && level.isThundering();
+        return level.isThundering();
     }
     
     /** Called when the event ends naturally. */

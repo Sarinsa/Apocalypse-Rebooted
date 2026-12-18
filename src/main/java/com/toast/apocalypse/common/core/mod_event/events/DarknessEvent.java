@@ -3,7 +3,7 @@ package com.toast.apocalypse.common.core.mod_event.events;
 import com.toast.apocalypse.common.core.Apocalypse;
 import com.toast.apocalypse.common.core.config.ApocalypseConfig;
 import com.toast.apocalypse.common.core.difficulty.PlayerDifficultyManager;
-import com.toast.apocalypse.common.core.mod_event.EventType;
+import com.toast.apocalypse.common.core.mod_event.ApocalypseEventType;
 import com.toast.apocalypse.datagen.lang.TranslationKey;
 import fathertoast.crust.api.config.common.value.environment.EnvironmentContext;
 import fathertoast.crust.api.lib.NBTHelper;
@@ -45,13 +45,13 @@ public final class DarknessEvent extends AbstractEvent {
     private Stage stage = Stage.STARTING;
     
     
-    public DarknessEvent( EventType<?> type ) {
+    public DarknessEvent( ApocalypseEventType<?> type ) {
         super( type );
     }
     
     /** @return True if this event can start. */
     public static boolean canStart( ServerLevel serverLevel, ServerPlayer player, double scaledDifficulty, PlayerDifficultyManager difficultyManager ) {
-        if( player.isCreative() || player.isSpectator() || !ApocalypseConfig.CALL_OF_THE_SHADOWS.GENERAL.enabled.get() )
+        if( player.isCreative() || player.isSpectator() )
             return false;
         final BlockPos eyePos = player.blockPosition().atY( (int) Math.floor( player.getEyeY() ) );
         final EnvironmentContext ctx = EnvironmentContext.withTarget( serverLevel, eyePos ).withCause( player );
@@ -98,7 +98,7 @@ public final class DarknessEvent extends AbstractEvent {
             );
             level.playSound( null, soundPos, SoundEvents.AMBIENT_CAVE.get(), SoundSource.AMBIENT, 0.6F, 1.0F );
         }
-        player.displayClientMessage( warning, true );
+        player.displayClientMessage( warning, !getType().getConfig().get().BASE.showMsgInChat.get() );
     }
     
     /**
